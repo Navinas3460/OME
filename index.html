@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Water Mass Explorer</title>
+</head>
+<body>
+<div id="view">
+  <div id="stage"><canvas id="gl"></canvas><div id="readout" hidden></div><div id="pin" hidden></div></div>
+  <p id="status">Loading ocean data…</p>
+</div>
+
+<aside id="side">
+  <header><h1>Ocean Water Mass Explorer</h1></header>
+
+  <section>
+    <h2>Water-mass diagram</h2>
+    <div class="field"><label for="pair">Diagram</label><select id="pair"><option value="ts">Temperature – Salinity</option><option value="to">Temperature – Oxygen</option><option value="so">Salinity – Oxygen</option></select></div>
+    <canvas id="ts"></canvas>
+    <canvas id="histLegend"></canvas>
+    <div class="row">
+      <div class="check"><input id="toolRect" type="radio" name="tool" value="rect" checked><label for="toolRect">Rectangle</label></div>
+      <div class="check"><input id="toolCurve" type="radio" name="tool" value="curve"><label for="toolCurve">Curve</label></div>
+      <div class="check"><input id="toolSelect" type="radio" name="tool" value="select"><label for="toolSelect">Select</label></div>
+    </div>
+    <ul id="selList" class="sellist"></ul>
+    <div class="row"><button id="deleteAll">Delete all</button></div>
+    <p class="hint">Rectangle / Curve: drag in the diagram to draw (up to 8 rectangles and 4 curves). Select: click an item to select it, drag to move it, drag a corner to resize it, Delete key removes it. A rectangle is drawn in 3D as a surface, a volume or both (list). The 3D view shows all ticked selections of every diagram together.</p>
+  </section>
+
+  <details open>
+    <summary>Data</summary>
+    <div class="field"><label for="dataset">Dataset</label><select id="dataset"></select></div>
+    <div class="field value" id="stepRow" hidden><label for="step">Month</label><input id="step" type="range" min="0" max="0" step="1" value="0"><output id="stepLabel" for="step"></output></div>
+    <div id="animRow" hidden>
+      <div class="row"><button id="play" disabled>Play</button>
+        <select id="speed" aria-label="Playback speed"><option value="0.5">0.5 months/s</option><option value="1" selected>1 month/s</option><option value="2">2 months/s</option><option value="4">4 months/s</option></select></div>
+      <div class="check"><input id="smooth" type="checkbox" checked><label for="smooth">Blend between months</label></div>
+      <div class="check"><input id="loop" type="checkbox" checked><label for="loop">Loop (Dec → Jan)</label></div>
+    </div>
+    <p class="hint" id="dataInfo"></p>
+  </details>
+
+  <details open>
+    <summary>Volume</summary>
+    <div class="check"><input id="tf1d" type="checkbox"><label for="tf1d">Colour the ocean by one field (1D transfer function)</label></div>
+    <div class="field"><label for="field">Field</label>
+      <select id="field"><option value="0">Temperature</option><option value="1">Salinity</option><option value="2">Dissolved oxygen</option></select></div>
+    <div class="field"><label for="cmap">Colour map</label><select id="cmap"></select></div>
+    <div class="field"><label for="winLo">Window min</label><input id="winLo" type="range" min="0" max="1" step="0.005" value="0"></div>
+    <div class="field"><label for="winHi">Window max</label><input id="winHi" type="range" min="0" max="1" step="0.005" value="1"></div>
+    <p class="hint" id="winLabel"></p>
+    <canvas id="cbar" aria-label="Colour legend"></canvas>
+    <div class="field"><label for="opacity">Volume opacity</label><input id="opacity" type="range" min="0.02" max="1" step="0.01" value="0.4"></div>
+    <div class="field"><label for="context">Ocean context</label><input id="context" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+    <div class="field"><label for="quality">Quality</label><select id="quality"><option value="160">Fast</option><option value="320" selected>Normal</option><option value="640">High</option></select></div>
+    <div class="field"><label for="depthScale">Depth scale</label><input id="depthScale" type="range" min="0.05" max="0.6" step="0.01" value="0.25"></div>
+  </details>
+
+  <details open>
+    <summary>Slice</summary>
+    <div class="check"><input id="slice" type="checkbox"><label for="slice">Slice mode (map of one depth)</label></div>
+    <div class="field value"><label for="sliceDepth">Slice depth</label><input id="sliceDepth" type="range" min="0" max="101" step="1" value="0"><output id="sliceLabel" for="sliceDepth">0 m</output></div>
+  </details>
+
+  <details>
+    <summary>Clip</summary>
+    <div class="field"><label for="c0">Lon min</label><input id="c0" type="range" min="0" max="1" step="0.005" value="0"></div>
+    <div class="field"><label for="c1">Lon max</label><input id="c1" type="range" min="0" max="1" step="0.005" value="1"></div>
+    <div class="field"><label for="c2">Lat min</label><input id="c2" type="range" min="0" max="1" step="0.005" value="0"></div>
+    <div class="field"><label for="c3">Lat max</label><input id="c3" type="range" min="0" max="1" step="0.005" value="1"></div>
+    <div class="field"><label for="c4">Depth min</label><input id="c4" type="range" min="0" max="1" step="0.005" value="0"></div>
+    <div class="field"><label for="c5">Depth max</label><input id="c5" type="range" min="0" max="1" step="0.005" value="1"></div>
+  </details>
+
+  <details open>
+    <summary>View and configuration</summary>
+    <div class="row"><button id="reset">Reset view</button><button id="save">Save</button><button id="load">Load</button><input id="file" type="file" accept=".json" hidden></div>
+  </details>
+</aside>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
