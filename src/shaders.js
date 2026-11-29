@@ -22,8 +22,6 @@ in vec2 vUv;
 out vec4 outColor;
 
 uniform sampler3D uVol;   // r = normalised T, g = normalised S, b = normalised O2, a = 1 on ocean
-uniform sampler3D uVolB;  // next time step, blended in when animating
-uniform float uBlend;     // 0 = uVol only, 1 = uVolB only
 uniform sampler2D uTF1;   // 1D colour map along x
 uniform sampler2DArray uTF2;  // region transfer function, one layer per diagram: x / y = the diagram's two axes
 uniform sampler2DArray uSDF;  // one layer per curve: signed distance to the curve in its diagram (r), 1 where the nearest point is an endpoint (g)
@@ -56,12 +54,8 @@ const vec3 OCEAN_LIGHT = vec3(0.110, 0.639, 0.925);
 const vec3 OCEAN_MID = vec3(0.137, 0.537, 0.855);
 const vec3 OCEAN_DEEP = vec3(0.059, 0.369, 0.612);
 
-// volume lookup; between two time steps both are sampled and mixed (one fetch when not blending)
-vec4 vol(vec3 tc) {
-  vec4 a = texture(uVol, tc);
-  if (uBlend > 0.0) a = mix(a, texture(uVolB, tc), uBlend);
-  return a;
-}
+// volume lookup (current time step)
+vec4 vol(vec3 tc) { return texture(uVol, tc); }
 
 vec3 toTex(vec3 p) { return vec3(p.x * 0.5 + 0.5, 0.5 - p.z, 0.5 - p.y / (2.0 * uD)); }
 

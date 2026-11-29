@@ -142,7 +142,7 @@ function curveSDF(curve) {
   return out;
 }
 
-gl.uniform1i(U.uVol, 0); gl.uniform1i(U.uVolB, 5); gl.uniform1i(U.uTF1, 2); gl.uniform1i(U.uTF2, 3); gl.uniform1i(U.uSDF, 4);
+gl.uniform1i(U.uVol, 0); gl.uniform1i(U.uTF1, 2); gl.uniform1i(U.uTF2, 3); gl.uniform1i(U.uSDF, 4);
 gl.uniform1f(U.uBand, 0.01);
 
 // ---------- camera ----------
@@ -356,7 +356,7 @@ function syncStepUi() {
   $('sliceDepth').max = cur.nz - 1;
   $('sliceDepth').value = Math.min(+$('sliceDepth').value, cur.nz - 1);
 }
-// ---- playback: pos = position in steps (fractional while blending); cur.k = nearest step, shown in UI/diagram ----
+// ---- playback: pos = position in steps (fractional while playing); cur.k = step shown in 3D, UI and diagram ----
 const anim = { playing: false, pos: 0 };
 const playBtn = $('play');
 function setPlaying(on) {
@@ -369,7 +369,6 @@ playBtn.addEventListener('click', () => setPlaying(!anim.playing));
 addEventListener('keydown', (e) => {
   if (e.key === ' ' && !/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); setPlaying(!anim.playing); }
 });
-$('smooth').addEventListener('input', redraw);
 
 let loadToken = 0;
 const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
@@ -491,7 +490,7 @@ function render(now) {
   if (anim.playing) {
     anim.pos += dt * +$('speed').value;
     if (anim.pos >= n) { if (loop) anim.pos %= n; else { anim.pos = n - 1; setPlaying(false); } }
-    const k = Math.round(anim.pos) % n;
+    const k = Math.floor(anim.pos) % n;
     if (k !== cur.k) setStep(k, false);
     interact();  // half resolution while playing, full resolution after pausing
   }
@@ -508,16 +507,7 @@ function render(now) {
   gl.uniform3fv(U.uEye, eye); gl.uniform3fv(U.uFwd, fwd); gl.uniform3fv(U.uRight, right); gl.uniform3fv(U.uUp, up);
   gl.uniform1f(U.uTan, TAN);
   gl.uniform1f(U.uAspect, w / h);
-  // volumes: A = current step, B = next step (only sampled while blending)
-  let a = cur.k, b = cur.k, blend = 0;
-  if (anim.playing && $('smooth').checked) {
-    a = Math.floor(anim.pos) % n;
-    b = loop ? (a + 1) % n : Math.min(a + 1, n - 1);
-    blend = anim.pos - Math.floor(anim.pos);
-  }
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, cur.tex[a]);
-  gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_3D, cur.tex[b]);
-  gl.uniform1f(U.uBlend, blend);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, cur.tex[cur.k]);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
